@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: reto_postgres
+    environment:
+      POSTGRES_USER: Admin
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: authdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql  
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: reto_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: Admin
+      RABBITMQ_DEFAULT_PASS: 1234
+    ports:
+      - "5672:5672"
+      - "15672:15672"
