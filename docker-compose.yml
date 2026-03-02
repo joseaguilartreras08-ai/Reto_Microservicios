@@ -15,7 +15,7 @@ services:
     container_name: reto_rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: Admin
-      RABBITMQ_DEFAULT_PASS: 1234
+      RABBITMQ_DEFAULT_PASS: 12345
     ports:
       - "5672:5672"
       - "15672:15672"
