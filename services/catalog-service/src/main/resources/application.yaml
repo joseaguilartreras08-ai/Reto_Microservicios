@@ -5,8 +5,8 @@ spring:
   application:
     name: catalog-service
 
-magagement:
+management:
   endpoints:
-  web:
-  exposure:
-  include: health, info
+    web:
+      exposure:
+        include: health, info
