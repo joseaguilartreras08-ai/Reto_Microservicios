@@ -1,53 +1,56 @@
 package com.reto.catalog_service.controller;
 
+import com.reto.catalog_service.domain.Product;
+import com.reto.catalog_service.service.CatalogService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.*;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/stock")
 public class StockController {
 
+    private final CatalogService catalogService;
+
+    public StockController(CatalogService catalogService) {
+        this.catalogService = catalogService;
+    }
+
+   
     @PostMapping("/check")
-    public Map<String, Object> checkStock(@RequestBody Map<String, Object> request) {
+    public ResponseEntity<Map<String, Boolean>> checkStock(@RequestBody Map<String, List<Map<String, Object>>> request) {
+        List<Map<String, Object>> items = request.get("items");
+        boolean allAvailable = true;
 
-        // Simulación de stock en catálogo
-        Map<String, Integer> stock = new HashMap<>();
-        stock.put("p1", 10);
-        stock.put("p2", 5);
-        stock.put("p3", 0); // este producto NO tiene stock
+        if (items != null && !items.isEmpty()) {
+            for (Map<String, Object> item : items) {
+                String productId = (String) item.get("productId");
+                
+                int quantity = Integer.parseInt(item.get("quantity").toString());
 
-        Map<String, Object> response = new HashMap<>();
-        List<Map<String, Object>> details = new ArrayList<>();
-
-        boolean available = true;
-
-        List<Map<String, Object>> items = (List<Map<String, Object>>) request.get("items");
-
-        for (Map<String, Object> item : items) {
-
-            String productId = (String) item.get("productId");
-            int quantity = ((Number) item.get("quantity")).intValue();
-
-            int availableStock = stock.getOrDefault(productId, 0);
-
-            boolean ok = availableStock >= quantity;
-
-            if (!ok) {
-                available = false;
+                try {
+                    Product product = catalogService.getProductById(productId);
+                    
+                    if (product.getStock() < quantity) {
+                        allAvailable = false;
+                        break;
+                    }
+                } catch (Exception e) {
+                    
+                    allAvailable = false;
+                    break;
+                }
             }
-
-            Map<String, Object> detail = new HashMap<>();
-            detail.put("productId", productId);
-            detail.put("requested", quantity);
-            detail.put("available", availableStock);
-            detail.put("ok", ok);
-
-            details.add(detail);
+        } else {
+            allAvailable = false; 
         }
 
-        response.put("available", available);
-        response.put("details", details);
-
-        return response;
+       
+        Map<String, Boolean> response = new HashMap<>();
+        response.put("available", allAvailable);
+        return ResponseEntity.ok(response);
     }
 }

@@ -3,7 +3,7 @@ package com.reto.catalog_service.controller;
 import com.reto.catalog_service.dto.CreateProductRequest;
 import com.reto.catalog_service.dto.StockRequest;
 import com.reto.catalog_service.dto.UpdateProductRequest;
-import com.reto.catalog_service.model.Product;
+import com.reto.catalog_service.domain.Product;
 import com.reto.catalog_service.service.CatalogService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -17,7 +17,7 @@ public class ProductController {
 
     private final CatalogService catalogService;
 
-    // Constructor único: solo necesitamos el servicio para mantener la arquitectura limpia
+    
     public ProductController(CatalogService catalogService) {
         this.catalogService = catalogService;
     }
@@ -28,7 +28,7 @@ public class ProductController {
         return catalogService.createProduct(
                 request.name(), 
                 request.sku(), 
-                request.price() != null ? request.price().intValue() : null, // Fix HU7: Conversión segura
+                request.price() != null ? request.price().intValue() : null, 
                 request.stock()
         );
     }
@@ -49,7 +49,7 @@ public class ProductController {
                 id, 
                 request.name(), 
                 request.sku(), 
-                request.price() != null ? request.price().intValue() : null, // Fix HU7: Conversión segura
+                request.price() != null ? request.price().intValue() : null, 
                 request.active()
         );
     }
@@ -60,7 +60,6 @@ public class ProductController {
         catalogService.deleteProduct(id);
     }
 
-    // --- Endpoints de Gestión de Stock (HU3/HU5) ---
 
     @PostMapping("/{id}/stock/add")
     public Product addStock(@PathVariable String id, @Valid @RequestBody StockRequest request) {
