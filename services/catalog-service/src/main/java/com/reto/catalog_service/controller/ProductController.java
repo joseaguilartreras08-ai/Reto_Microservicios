@@ -17,7 +17,7 @@ public class ProductController {
 
     private final CatalogService catalogService;
 
-    // Constructor único: solo necesitamos el servicio
+    // Constructor único: solo necesitamos el servicio para mantener la arquitectura limpia
     public ProductController(CatalogService catalogService) {
         this.catalogService = catalogService;
     }
@@ -28,7 +28,7 @@ public class ProductController {
         return catalogService.createProduct(
                 request.name(), 
                 request.sku(), 
-                request.price() != null ? request.price().intValue() : null, // Fix de seguridad
+                request.price() != null ? request.price().intValue() : null, // Fix HU7: Conversión segura
                 request.stock()
         );
     }
@@ -49,7 +49,7 @@ public class ProductController {
                 id, 
                 request.name(), 
                 request.sku(), 
-                request.price() != null ? request.price().intValue() : null, // Fix de seguridad
+                request.price() != null ? request.price().intValue() : null, // Fix HU7: Conversión segura
                 request.active()
         );
     }
