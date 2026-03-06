@@ -4,6 +4,23 @@ server:
 spring:
   application:
     name: catalog-service
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/authdb
+    username: Admin
+    password: 1234
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: Admin
+    password: 1234
 
 management:
   endpoints:
