@@ -1,12 +1,17 @@
 package com.reto.order_service.service;
 
 import com.reto.order_service.dto.CreateOrderRequest;
-import com.reto.order_service.exception.OrderNotFoundException;
 import com.reto.order_service.model.Order;
+import com.reto.order_service.model.OrderItem;
 import com.reto.order_service.model.OrderStatus;
 import com.reto.order_service.repository.OrderRepository;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class OrderService {
@@ -18,29 +23,32 @@ public class OrderService {
     }
 
     public Order createOrder(CreateOrderRequest request) {
-        if (request.getItems() == null || request.getItems().isEmpty()) {
-            throw new IllegalArgumentException("Order must have at least one item");
-        }
-        for (var item : request.getItems()) {
-            if (item.getQuantity() <= 0) {
-                throw new IllegalArgumentException("Item quantity must be positive");
-            }
-            if (item.getProductId() == null || item.getProductId().isBlank()) {
-                throw new IllegalArgumentException("Item must have a productId");
-            }
-        }
+        
+        String orderId = UUID.randomUUID().toString();
 
-        Order order = new Order();
-        order.setItems(request.getItems());
-        order.setTotal(request.getTotal());
-        order.setStatus(OrderStatus.CREATED);
-        order.setCreatedAt(LocalDateTime.now());
+       
+        List<OrderItem> items = request.items().stream()
+                .map(dto -> new OrderItem(
+                        dto.productId(),
+                        dto.quantity(),
+                        BigDecimal.ZERO 
+                )).collect(Collectors.toList());
 
+        
+        Order order = new Order(
+                orderId,
+                items,
+                BigDecimal.ZERO, 
+                OrderStatus.CREATED,
+                LocalDateTime.now()
+        );
+
+        
         return orderRepository.save(order);
     }
 
     public Order getOrderById(String id) {
         return orderRepository.findById(id)
-                .orElseThrow(() -> new OrderNotFoundException("Order not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException("Orden no encontrada con ID: " + id)); 
     }
 }
