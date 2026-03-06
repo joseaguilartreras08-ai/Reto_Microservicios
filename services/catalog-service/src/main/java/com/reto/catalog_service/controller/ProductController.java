@@ -29,8 +29,8 @@ public class ProductController {
     @ResponseStatus(HttpStatus.CREATED)
     public Product createProduct(@Valid @RequestBody CreateProductRequest request) {
         return catalogService.createProduct(
-                request.name(), request.sku(), request.price(), request.stock()
-        );
+                request.name(), request.sku(), request.price() != null ? request.price().intValue() : null,
+                request.stock());
     }
 
     @GetMapping
@@ -47,8 +47,7 @@ public class ProductController {
     @PutMapping("/{id}")
     public Product updateProduct(@PathVariable String id, @Valid @RequestBody UpdateProductRequest request) {
         return catalogService.updateProduct(
-                id, request.name(), request.sku(), request.price(), request.active()
-        );
+                id, request.name(), request.sku(), request.price() != null ? request.price().intValue() : null, request.active());
     }
 
     @DeleteMapping("/{id}")
