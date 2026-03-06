@@ -15,18 +15,19 @@ public class StockClient {
         this.restTemplate = restTemplate;
     }
 
-    public Map checkStock(Map request){
+    public Map checkStock(Map request, String correlationId) {
 
-        String url = "http://localhost:8082/stock/check";
+    String url = "http://localhost:8082/stock/check";
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
+    HttpHeaders headers = new HttpHeaders();
+    headers.setContentType(MediaType.APPLICATION_JSON);
+    headers.set("X-Correlation-Id", correlationId);
 
-        HttpEntity<Map> entity = new HttpEntity<>(request, headers);
+    HttpEntity<Map> entity = new HttpEntity<>(request, headers);
 
-        ResponseEntity<Map> response =
-                restTemplate.exchange(url, HttpMethod.POST, entity, Map.class);
+    ResponseEntity<Map> response =
+            restTemplate.exchange(url, HttpMethod.POST, entity, Map.class);
 
-        return response.getBody();
+    return response.getBody();
     }
 }

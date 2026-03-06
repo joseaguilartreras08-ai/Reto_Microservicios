@@ -8,10 +8,10 @@ import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-//@Configuration
+@Configuration
 public class RabbitConfig {
 
-    public static final String EXCHANGE_ORDERS = "orders.events";
+    public static final String EXCHANGE_ORDERS = "orders.exchange";
     public static final String QUEUE_CATALOG_ORDER_CREATED = "catalog.order.created";
     public static final String ROUTING_KEY_ORDER_CREATED = "order.created";
 

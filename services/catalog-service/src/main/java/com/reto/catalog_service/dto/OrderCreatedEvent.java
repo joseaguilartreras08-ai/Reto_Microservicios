@@ -7,13 +7,10 @@ import java.util.UUID;
 public class OrderCreatedEvent {
 
     private UUID eventId;
-    private String type;
     private String correlationId;
+    private String orderId;
+    private List<OrderCreatedItem> items;
     private Instant occurredAt;
-    private OrderPayload payload;
-
-    public OrderCreatedEvent() {
-    }
 
     public UUID getEventId() {
         return eventId;
@@ -21,14 +18,6 @@ public class OrderCreatedEvent {
 
     public void setEventId(UUID eventId) {
         this.eventId = eventId;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
     }
 
     public String getCorrelationId() {
@@ -39,6 +28,22 @@ public class OrderCreatedEvent {
         this.correlationId = correlationId;
     }
 
+    public String getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(String orderId) {
+        this.orderId = orderId;
+    }
+
+    public List<OrderCreatedItem> getItems() {
+        return items;
+    }
+
+    public void setItems(List<OrderCreatedItem> items) {
+        this.items = items;
+    }
+
     public Instant getOccurredAt() {
         return occurredAt;
     }
@@ -47,44 +52,9 @@ public class OrderCreatedEvent {
         this.occurredAt = occurredAt;
     }
 
-    public OrderPayload getPayload() {
-        return payload;
-    }
-
-    public void setPayload(OrderPayload payload) {
-        this.payload = payload;
-    }
-
-    public static class OrderPayload {
-        private String orderId;
-        private List<OrderItem> items;
-
-        public OrderPayload() {
-        }
-
-        public String getOrderId() {
-            return orderId;
-        }
-
-        public void setOrderId(String orderId) {
-            this.orderId = orderId;
-        }
-
-        public List<OrderItem> getItems() {
-            return items;
-        }
-
-        public void setItems(List<OrderItem> items) {
-            this.items = items;
-        }
-    }
-
-    public static class OrderItem {
+    public static class OrderCreatedItem {
         private String productId;
         private Integer quantity;
-
-        public OrderItem() {
-        }
 
         public String getProductId() {
             return productId;

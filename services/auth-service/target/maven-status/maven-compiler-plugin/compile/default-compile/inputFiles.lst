@@ -6,6 +6,7 @@ C:\Users\edwdu\Desktop\reto-microservicios-celula2\services\auth-service\src\mai
 C:\Users\edwdu\Desktop\reto-microservicios-celula2\services\auth-service\src\main\java\com\reto\auth_service\dto\TokenResponse.java
 C:\Users\edwdu\Desktop\reto-microservicios-celula2\services\auth-service\src\main\java\com\reto\auth_service\model\Role.java
 C:\Users\edwdu\Desktop\reto-microservicios-celula2\services\auth-service\src\main\java\com\reto\auth_service\model\User.java
+C:\Users\edwdu\Desktop\reto-microservicios-celula2\services\auth-service\src\main\java\com\reto\auth_service\repository\InMemoryUserRepository.java
 C:\Users\edwdu\Desktop\reto-microservicios-celula2\services\auth-service\src\main\java\com\reto\auth_service\repository\UserRepository.java
 C:\Users\edwdu\Desktop\reto-microservicios-celula2\services\auth-service\src\main\java\com\reto\auth_service\security\JwtService.java
 C:\Users\edwdu\Desktop\reto-microservicios-celula2\services\auth-service\src\main\java\com\reto\auth_service\service\AuthService.java

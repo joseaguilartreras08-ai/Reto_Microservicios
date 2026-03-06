@@ -6,6 +6,7 @@ import com.reto.order_service.model.OrderItem;
 import com.reto.order_service.model.OrderStatus;
 import com.reto.order_service.repository.OrderRepository;
 import org.springframework.stereotype.Service;
+import com.reto.order_service.exception.OrderNotFoundException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -23,7 +24,9 @@ public class OrderService {
     }
 
     public Order createOrder(CreateOrderRequest request) {
-        
+        if (request == null || request.items() == null || request.items().isEmpty()) {
+        throw new IllegalArgumentException("La orden debe contener al menos un item");
+        }
         String orderId = UUID.randomUUID().toString();
 
        
@@ -48,7 +51,7 @@ public class OrderService {
     }
 
     public Order getOrderById(String id) {
-        return orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Orden no encontrada con ID: " + id)); 
+    return orderRepository.findById(id)
+            .orElseThrow(() -> new OrderNotFoundException("Orden no encontrada con ID: " + id));
     }
 }

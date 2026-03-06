@@ -16,6 +16,7 @@ import java.util.UUID;
 public class OrderCreatedConsumer {
 
     private static final Logger log = LoggerFactory.getLogger(OrderCreatedConsumer.class);
+
     private final CatalogService catalogService;
     private final IdempotencyService idempotencyService;
 
@@ -26,8 +27,8 @@ public class OrderCreatedConsumer {
 
     @RabbitListener(queues = "catalog.order.created")
     public void handleOrderCreated(OrderCreatedEvent event, Message message) {
-        // Extraer correlationId de los headers del mensaje
         String correlationId = null;
+
         if (message.getMessageProperties() != null &&
                 message.getMessageProperties().getHeaders() != null) {
             Object cid = message.getMessageProperties().getHeaders().get("X-Correlation-Id");
@@ -36,26 +37,27 @@ public class OrderCreatedConsumer {
             }
         }
 
+        if (correlationId == null || correlationId.isBlank()) {
+            correlationId = event.getCorrelationId();
+        }
+
         if (correlationId != null) {
             MDC.put("correlationId", correlationId);
         }
 
         try {
             UUID eventId = event.getEventId();
-            log.info("Recibido evento order.created: eventId={}, orderId={}, correlationId={}",
-                    eventId,
-                    event.getPayload() != null ? event.getPayload().getOrderId() : "null",
-                    correlationId);
 
-            if (event.getPayload() == null || event.getPayload().getItems() == null) {
-                log.error("Evento order.created con payload inválido: eventId={}, correlationId={}",
+            log.info("Recibido evento order.created: eventId={}, orderId={}, correlationId={}",
+                    eventId, event.getOrderId(), correlationId);
+
+            if (event.getItems() == null || event.getItems().isEmpty()) {
+                log.error("Evento order.created con items inválidos: eventId={}, correlationId={}",
                         eventId, correlationId);
                 return;
             }
 
-            boolean processed = idempotencyService.executeIdempotent(eventId, () -> {
-                processItems(event);
-            });
+            boolean processed = idempotencyService.executeIdempotent(eventId, () -> processItems(event));
 
             if (!processed) {
                 log.info("Evento {} ya procesado, ignorado", eventId);
@@ -67,12 +69,15 @@ public class OrderCreatedConsumer {
     }
 
     private void processItems(OrderCreatedEvent event) {
-        var items = event.getPayload().getItems();
+        var items = event.getItems();
 
         for (var item : items) {
             try {
-                // Not that in this specific repo it's passing Long IDs as String
-                catalogService.subtractStock(item.getProductId().toString(), item.getQuantity());
+                log.info("Descontando stock: productId={}, quantity={}, eventId={}",
+                        item.getProductId(), item.getQuantity(), event.getEventId());
+
+                catalogService.subtractStock(item.getProductId(), item.getQuantity());
+
             } catch (Exception e) {
                 log.error("Error al procesar item: productId={}, quantity={}, eventId={}",
                         item.getProductId(), item.getQuantity(), event.getEventId(), e);

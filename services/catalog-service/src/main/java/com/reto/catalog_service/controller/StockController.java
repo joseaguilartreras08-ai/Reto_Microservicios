@@ -1,13 +1,17 @@
 package com.reto.catalog_service.controller;
 
 import com.reto.catalog_service.domain.Product;
+import com.reto.catalog_service.dto.CheckStockDetailResponse;
+import com.reto.catalog_service.dto.CheckStockItemRequest;
+import com.reto.catalog_service.dto.CheckStockRequest;
+import com.reto.catalog_service.dto.CheckStockResponse;
 import com.reto.catalog_service.service.CatalogService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/stock")
@@ -19,38 +23,56 @@ public class StockController {
         this.catalogService = catalogService;
     }
 
-   
     @PostMapping("/check")
-    public ResponseEntity<Map<String, Boolean>> checkStock(@RequestBody Map<String, List<Map<String, Object>>> request) {
-        List<Map<String, Object>> items = request.get("items");
-        boolean allAvailable = true;
-
-        if (items != null && !items.isEmpty()) {
-            for (Map<String, Object> item : items) {
-                String productId = (String) item.get("productId");
-                
-                int quantity = Integer.parseInt(item.get("quantity").toString());
-
-                try {
-                    Product product = catalogService.getProductById(productId);
-                    
-                    if (product.getStock() < quantity) {
-                        allAvailable = false;
-                        break;
-                    }
-                } catch (Exception e) {
-                    
-                    allAvailable = false;
-                    break;
-                }
-            }
-        } else {
-            allAvailable = false; 
+    public ResponseEntity<CheckStockResponse> checkStock(
+            @RequestBody CheckStockRequest request,
+            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId
+    ) {
+        if (correlationId == null || correlationId.isBlank()) {
+            correlationId = UUID.randomUUID().toString();
         }
 
-       
-        Map<String, Boolean> response = new HashMap<>();
-        response.put("available", allAvailable);
-        return ResponseEntity.ok(response);
+        List<CheckStockDetailResponse> details = new ArrayList<>();
+        boolean allAvailable = true;
+
+        if (request == null || request.items() == null || request.items().isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .header("X-Correlation-Id", correlationId)
+                    .body(new CheckStockResponse(false, List.of()));
+        }
+
+        for (CheckStockItemRequest item : request.items()) {
+            try {
+                Product product = catalogService.getProductById(item.productId());
+
+                int requested = item.quantity() == null ? 0 : item.quantity();
+                int available = product.getStock();
+                boolean ok = requested > 0 && available >= requested;
+
+                details.add(new CheckStockDetailResponse(
+                        item.productId(),
+                        requested,
+                        available,
+                        ok
+                ));
+
+                if (!ok) {
+                    allAvailable = false;
+                }
+
+            } catch (Exception e) {
+                details.add(new CheckStockDetailResponse(
+                        item.productId(),
+                        item.quantity() == null ? 0 : item.quantity(),
+                        0,
+                        false
+                ));
+                allAvailable = false;
+            }
+        }
+
+        return ResponseEntity.ok()
+                .header("X-Correlation-Id", correlationId)
+                .body(new CheckStockResponse(allAvailable, details));
     }
 }

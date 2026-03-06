@@ -48,4 +48,5 @@ public class Product {
     public void setActive(boolean active) { this.active = active; }
     public void setCreatedAt(java.time.Instant createdAt) { this.createdAt = createdAt; }
     public void setUpdatedAt(java.time.Instant updatedAt) { this.updatedAt = updatedAt; }
+    
 }
