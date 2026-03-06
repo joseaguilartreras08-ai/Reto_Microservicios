@@ -10,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/products")
@@ -18,6 +17,7 @@ public class ProductController {
 
     private final CatalogService catalogService;
 
+    // Constructor único: solo necesitamos el servicio
     public ProductController(CatalogService catalogService) {
         this.catalogService = catalogService;
     }
