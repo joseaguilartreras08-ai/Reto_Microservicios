@@ -1,0 +1,21 @@
+# Compiled output
+**/target/
+**/*.class
+**/*.jar
+**/*.war
+**/*.ear
+
+# Build output files
+**/build_output.txt
+**/run_output.txt
+
+# Logs
+**/*.log
+
+# IDE files
+**/.idea/
+**/*.iml
+.vscode/
+
+# OS files
+*.DS_Store
