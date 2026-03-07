@@ -18,3 +18,7 @@ management:
   endpoint:
     health:
       show-details: never
+
+services:
+  catalog:
+    url: http://localhost:8082
