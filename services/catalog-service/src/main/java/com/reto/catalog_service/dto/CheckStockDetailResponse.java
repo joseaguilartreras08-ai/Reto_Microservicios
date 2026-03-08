@@ -4,5 +4,6 @@ public record CheckStockDetailResponse(
         String productId,
         int requested,
         int available,
-        boolean ok
+        boolean ok,
+        Integer price
 ) {}

@@ -53,7 +53,8 @@ public class StockController {
                         item.productId(),
                         requested,
                         available,
-                        ok
+                        ok,
+                        product.getPrice()
                 ));
 
                 if (!ok) {
@@ -65,7 +66,8 @@ public class StockController {
                         item.productId(),
                         item.quantity() == null ? 0 : item.quantity(),
                         0,
-                        false
+                        false,
+                        null
                 ));
                 allAvailable = false;
             }

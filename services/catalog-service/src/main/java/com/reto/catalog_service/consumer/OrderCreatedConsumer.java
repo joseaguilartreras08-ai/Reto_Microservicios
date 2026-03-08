@@ -48,6 +48,12 @@ public class OrderCreatedConsumer {
         try {
             UUID eventId = event.getEventId();
 
+            if (eventId == null) {
+                log.error("Evento inválido: eventId viene null. orderId={}, correlationId={}",
+                        event.getOrderId(), correlationId);
+                return;
+            }
+
             log.info("Recibido evento order.created: eventId={}, orderId={}, correlationId={}",
                     eventId, event.getOrderId(), correlationId);
 

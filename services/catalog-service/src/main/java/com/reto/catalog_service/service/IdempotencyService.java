@@ -4,6 +4,7 @@ import com.reto.catalog_service.repository.ProcessedEventRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+
 import java.util.UUID;
 
 @Service
@@ -17,17 +18,19 @@ public class IdempotencyService {
     }
 
     public boolean executeIdempotent(UUID eventId, Runnable operation) {
+        if (eventId == null) {
+            throw new IllegalArgumentException("eventId no puede ser null");
+        }
+
         String eventIdStr = eventId.toString();
 
         boolean isFirstTime = processedEventRepository.markProcessed(eventIdStr);
 
-        // Si NO es primera vez (ya estaba procesado), ignorar
         if (!isFirstTime) {
             log.warn("Este evento ya ha sido procesado: {}", eventIdStr);
             return false;
         }
 
-        // Es primera vez, ejecutar
         try {
             log.info("Procesando evento por primera vez: {}", eventIdStr);
             operation.run();
@@ -41,6 +44,9 @@ public class IdempotencyService {
     }
 
     public boolean isProcessed(UUID eventId) {
+        if (eventId == null) {
+            return false;
+        }
         return processedEventRepository.alreadyProcessed(eventId.toString());
     }
 }

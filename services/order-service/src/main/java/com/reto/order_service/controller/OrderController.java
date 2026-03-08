@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -60,7 +61,27 @@ public class OrderController {
                     .body(error);
         }
 
-        Order order = orderService.createOrder(request);
+        Map<String, Integer> pricesByProductId = new HashMap<>();
+        List<Map<String, Object>> details = (List<Map<String, Object>>) stockResponse.get("details");
+
+        if (details != null) {
+            for (Map<String, Object> detail : details) {
+                String productId = (String) detail.get("productId");
+                Object priceObj = detail.get("price");
+
+                if (productId != null && priceObj != null) {
+                    Integer price;
+                    if (priceObj instanceof Integer) {
+                        price = (Integer) priceObj;
+                    } else {
+                        price = Integer.valueOf(priceObj.toString());
+                    }
+                    pricesByProductId.put(productId, price);
+                }
+            }
+        }
+
+        Order order = orderService.createOrder(request, pricesByProductId);
 
         OrderCreatedEvent event = new OrderCreatedEvent();
         event.setEventId(UUID.randomUUID());
