@@ -6,27 +6,21 @@ import com.reto.catalog_service.exception.ProductNotFoundException;
 import com.reto.catalog_service.exception.ValidationException;
 import com.reto.catalog_service.repository.ProductRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.locks.ReentrantLock;
 
 @Service
 public class CatalogService {
 
     private final ProductRepository productRepository;
-    private final ConcurrentHashMap<String, ReentrantLock> productLocks = new ConcurrentHashMap<>();
 
     public CatalogService(ProductRepository productRepository) {
         this.productRepository = productRepository;
     }
 
-    private ReentrantLock getLock(String productId) {
-        return productLocks.computeIfAbsent(productId, id -> new ReentrantLock());
-    }
-
+    @Transactional
     public Product createProduct(String name, String sku, Integer price, Integer stock) {
         if (name == null || name.isBlank()) {
             throw new ValidationException("El nombre del producto no puede estar vacío");
@@ -36,7 +30,6 @@ public class CatalogService {
         }
 
         Product product = new Product();
-        product.setId(UUID.randomUUID().toString());
         product.setName(name.trim());
         product.setSku(sku);
         product.setPrice(price);
@@ -48,15 +41,18 @@ public class CatalogService {
         return productRepository.save(product);
     }
 
+    @Transactional(readOnly = true)
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
     public Product getProductById(String id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException("Producto no encontrado: " + id));
     }
 
+    @Transactional
     public void deleteProduct(String id) {
         if (!productRepository.existsById(id)) {
             throw new ProductNotFoundException("Producto no encontrado: " + id);
@@ -64,6 +60,7 @@ public class CatalogService {
         productRepository.deleteById(id);
     }
 
+    @Transactional
     public Product updateProduct(String id, String name, String sku, Integer price, Boolean active) {
         Product product = getProductById(id);
 
@@ -88,42 +85,37 @@ public class CatalogService {
         return productRepository.save(product);
     }
 
+    @Transactional
     public Product addStock(String id, int quantity) {
         if (quantity <= 0) {
             throw new ValidationException("La cantidad a agregar debe ser mayor que 0");
         }
 
-        ReentrantLock lock = getLock(id);
-        lock.lock();
-        try {
-            Product product = getProductById(id);
-            product.setStock(product.getStock() + quantity);
-            product.setUpdatedAt(Instant.now());
-            return productRepository.save(product);
-        } finally {
-            lock.unlock();
-        }
+        Product product = productRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ProductNotFoundException("Producto no encontrado: " + id));
+
+        product.setStock(product.getStock() + quantity);
+        product.setUpdatedAt(Instant.now());
+
+        return productRepository.save(product);
     }
 
+    @Transactional
     public Product subtractStock(String id, int quantity) {
         if (quantity <= 0) {
             throw new ValidationException("La cantidad a descontar debe ser mayor que 0");
         }
 
-        ReentrantLock lock = getLock(id);
-        lock.lock();
-        try {
-            Product product = getProductById(id);
+        Product product = productRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ProductNotFoundException("Producto no encontrado: " + id));
 
-            if (product.getStock() < quantity) {
-                throw new InsufficientStockException(id, quantity, product.getStock());
-            }
-
-            product.setStock(product.getStock() - quantity);
-            product.setUpdatedAt(Instant.now());
-            return productRepository.save(product);
-        } finally {
-            lock.unlock();
+        if (product.getStock() < quantity) {
+            throw new InsufficientStockException(id, quantity, product.getStock());
         }
+
+        product.setStock(product.getStock() - quantity);
+        product.setUpdatedAt(Instant.now());
+
+        return productRepository.save(product);
     }
 }

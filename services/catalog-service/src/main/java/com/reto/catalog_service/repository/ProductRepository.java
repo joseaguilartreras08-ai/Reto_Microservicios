@@ -1,14 +1,16 @@
 package com.reto.catalog_service.repository;
 
 import com.reto.catalog_service.domain.Product;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
-import java.util.List;
 import java.util.Optional;
 
-public interface ProductRepository {
-    Product save(Product product);
-    Optional<Product> findById(String id);
-    List<Product> findAll();
-    void deleteById(String id);
-    boolean existsById(String id);
+public interface ProductRepository extends JpaRepository<Product, String> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Product p where p.id = :id")
+    Optional<Product> findByIdForUpdate(String id);
 }

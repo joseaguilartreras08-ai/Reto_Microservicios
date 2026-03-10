@@ -1,7 +1,7 @@
 services:
-  postgres:
+  postgres-auth:
     image: postgres:16
-    container_name: reto_postgres
+    container_name: reto_postgres_auth
     environment:
       POSTGRES_USER: Admin
       POSTGRES_PASSWORD: 1234
@@ -9,7 +9,31 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_auth_data:/var/lib/postgresql/data
+
+  postgres-catalog:
+    image: postgres:16
+    container_name: reto_postgres_catalog
+    environment:
+      POSTGRES_USER: Admin
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: catalogdb
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_catalog_data:/var/lib/postgresql/data
+
+  postgres-order:
+    image: postgres:16
+    container_name: reto_postgres_order
+    environment:
+      POSTGRES_USER: Admin
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: orderdb
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_order_data:/var/lib/postgresql/data
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -22,4 +46,6 @@ services:
       - "15672:15672"
 
 volumes:
-  postgres_data:
+  postgres_auth_data:
+  postgres_catalog_data:
+  postgres_order_data:

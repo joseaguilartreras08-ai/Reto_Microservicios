@@ -1,9 +1,7 @@
 package com.reto.order_service.repository;
 
 import com.reto.order_service.model.Order;
-import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface OrderRepository {
-    Order save(Order order);
-    Optional<Order> findById(String id);
+public interface OrderRepository extends JpaRepository<Order, String> {
 }

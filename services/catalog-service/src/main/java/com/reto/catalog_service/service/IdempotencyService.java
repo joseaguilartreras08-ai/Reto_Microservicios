@@ -1,9 +1,12 @@
 package com.reto.catalog_service.service;
 
+import com.reto.catalog_service.domain.ProcessedEvent;
 import com.reto.catalog_service.repository.ProcessedEventRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -17,6 +20,7 @@ public class IdempotencyService {
         this.processedEventRepository = processedEventRepository;
     }
 
+    @Transactional
     public boolean executeIdempotent(UUID eventId, Runnable operation) {
         if (eventId == null) {
             throw new IllegalArgumentException("eventId no puede ser null");
@@ -24,21 +28,19 @@ public class IdempotencyService {
 
         String eventIdStr = eventId.toString();
 
-        boolean isFirstTime = processedEventRepository.markProcessed(eventIdStr);
-
-        if (!isFirstTime) {
-            log.warn("Este evento ya ha sido procesado: {}", eventIdStr);
+        try {
+            processedEventRepository.save(new ProcessedEvent(eventIdStr));
+        } catch (DataIntegrityViolationException e) {
+            log.warn("Este evento ya fue procesado: {}", eventIdStr);
             return false;
         }
 
         try {
-            log.info("Procesando evento por primera vez: {}", eventIdStr);
             operation.run();
             log.info("Evento procesado exitosamente: {}", eventIdStr);
             return true;
         } catch (Exception e) {
-            log.error("Error al procesar el evento: {}", eventIdStr, e);
-            processedEventRepository.remove(eventIdStr);
+            processedEventRepository.deleteById(eventIdStr);
             throw e;
         }
     }
@@ -47,6 +49,6 @@ public class IdempotencyService {
         if (eventId == null) {
             return false;
         }
-        return processedEventRepository.alreadyProcessed(eventId.toString());
+        return processedEventRepository.existsById(eventId.toString());
     }
 }

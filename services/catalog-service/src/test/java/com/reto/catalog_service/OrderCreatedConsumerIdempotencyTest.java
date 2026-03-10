@@ -35,12 +35,13 @@ class OrderCreatedConsumerIdempotencyTest {
 
     @BeforeEach
     void setUp() {
-        processedEventRepository.clear();
+        processedEventRepository.deleteAll();
         product = catalogService.createProduct("Producto prueba", "SKU-TEST", 10000, 10);
     }
 
     @Test
     void shouldProcessEventOnlyOnce() {
+
         UUID eventId = UUID.randomUUID();
 
         OrderCreatedEvent.OrderCreatedItem item = new OrderCreatedEvent.OrderCreatedItem();
@@ -58,16 +59,19 @@ class OrderCreatedConsumerIdempotencyTest {
         props.setHeader("X-Correlation-Id", "corr-test-1");
         Message message = new Message(new byte[0], props);
 
+        // Primer procesamiento
         orderCreatedConsumer.handleOrderCreated(event, message);
 
         Product updatedAfterFirst = catalogService.getProductById(product.getId());
         assertEquals(8, updatedAfterFirst.getStock());
 
+        // Segundo procesamiento (mismo evento)
         orderCreatedConsumer.handleOrderCreated(event, message);
 
         Product updatedAfterSecond = catalogService.getProductById(product.getId());
         assertEquals(8, updatedAfterSecond.getStock());
 
-        assertTrue(processedEventRepository.alreadyProcessed(eventId.toString()));
+        // Verificar que el evento quedó registrado en BD
+        assertTrue(processedEventRepository.existsById(eventId.toString()));
     }
 }

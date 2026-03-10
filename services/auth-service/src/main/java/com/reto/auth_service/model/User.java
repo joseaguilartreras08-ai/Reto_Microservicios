@@ -1,23 +1,33 @@
 package com.reto.auth_service.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 
+import java.util.UUID;
 
-
-
+@Entity
+@Table(name = "users")
 public class User {
 
-    
-    
+    @Id
     private String id;
 
+    @Column(nullable = false)
     private String name;
 
-    
+    @Column(nullable = false, unique = true)
     private String email;
 
+    @Column(nullable = false)
     private String password;
 
-    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Role role;
 
     public User() {}
@@ -27,6 +37,13 @@ public class User {
         this.email = email;
         this.password = password;
         this.role = role;
+    }
+
+    @PrePersist
+    public void prePersist() {
+        if (this.id == null || this.id.isBlank()) {
+            this.id = UUID.randomUUID().toString();
+        }
     }
 
     public String getId() { return id; }
