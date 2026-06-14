@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: 1234
       POSTGRES_DB: authdb
     ports:
-      - "5432:5432"
+      - "15432:5432"
     volumes:
       - postgres_auth_data:/var/lib/postgresql/data
 
@@ -19,7 +19,7 @@ services:
       POSTGRES_PASSWORD: 1234
       POSTGRES_DB: catalogdb
     ports:
-      - "5433:5432"
+      - "15433:5432"
     volumes:
       - postgres_catalog_data:/var/lib/postgresql/data
 
@@ -31,7 +31,7 @@ services:
       POSTGRES_PASSWORD: 1234
       POSTGRES_DB: orderdb
     ports:
-      - "5434:5432"
+      - "15434:5432"
     volumes:
       - postgres_order_data:/var/lib/postgresql/data
 

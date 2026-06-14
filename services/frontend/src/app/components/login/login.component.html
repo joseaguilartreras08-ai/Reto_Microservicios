@@ -1,0 +1,29 @@
+<div class="login-container">
+  <div class="login-panel">
+    <div class="login-header">
+      <span class="eyebrow text-info">Acceso a plataforma</span>
+      <h2>Inicia sesión</h2>
+      <p class="text-muted">Acceso rápido con credenciales de prueba</p>
+    </div>
+
+    <div class="login-form">
+      <div class="form-group">
+        <label class="form-label">Usuario</label>
+        <input class="form-control" [(ngModel)]="email" placeholder="Admin" type="text" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input class="form-control" [(ngModel)]="password" placeholder="1234" type="password" />
+      </div>
+
+      <button class="btn btn-primary btn-lg w-100 rounded-pill mt-4" (click)="login()">
+        <i class="fa-solid fa-sign-in-alt me-2"></i>Continuar
+      </button>
+    </div>
+
+    <div class="login-footer text-center text-muted small mt-4">
+      <p><strong>Demo:</strong> Usuario: Admin | Contraseña: 1234</p>
+    </div>
+  </div>
+</div>
